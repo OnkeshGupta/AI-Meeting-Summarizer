@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --acid: #a8ff3e;
+    --acid-dark: #7acc20;
+    --ink-950: #07071a;
+    --ink-900: #0d0d22;
+    --ink-800: #1a1a3a;
+    --ink-700: #2a2a52;
+    --ink-600: #3a3a6a;
+    --ink-400: #6b6b9e;
+    --ink-200: #c2c2d6;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--ink-950);
+    color: white;
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: var(--acid);
+    color: var(--ink-950);
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--ink-900);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink-600);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--acid);
+  }
+}
+
+@layer components {
+  /* Card component */
+  .card {
+    @apply bg-ink-800 border border-ink-700 rounded-2xl;
+  }
+
+  /* Glowing acid button */
+  .btn-primary {
+    @apply bg-acid text-ink-950 font-semibold px-6 py-3 rounded-xl
+           hover:bg-acid-dark transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-acid focus:ring-offset-2 focus:ring-offset-ink-950;
+  }
+
+  .btn-secondary {
+    @apply bg-ink-700 text-white font-semibold px-6 py-3 rounded-xl
+           hover:bg-ink-600 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed
+           border border-ink-600 hover:border-ink-400
+           focus:outline-none focus:ring-2 focus:ring-ink-400 focus:ring-offset-2 focus:ring-offset-ink-950;
+  }
+
+  /* Input fields */
+  .input-field {
+    @apply w-full bg-ink-900 border border-ink-600 rounded-xl px-4 py-3
+           text-white placeholder-ink-400
+           focus:outline-none focus:ring-2 focus:ring-acid focus:border-acid
+           transition-all duration-200;
+  }
+
+  /* Shimmer skeleton loading */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--ink-800) 25%,
+      var(--ink-700) 50%,
+      var(--ink-800) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s infinite;
+  }
+
+  /* Status badge */
+  .badge-completed {
+    @apply bg-acid/10 text-acid border border-acid/30 text-xs px-2 py-1 rounded-full;
+  }
+  .badge-processing {
+    @apply bg-amber-400/10 text-amber-400 border border-amber-400/30 text-xs px-2 py-1 rounded-full;
+  }
+  .badge-failed {
+    @apply bg-red-500/10 text-red-400 border border-red-500/30 text-xs px-2 py-1 rounded-full;
+  }
+  .badge-pending {
+    @apply bg-ink-600/50 text-ink-300 border border-ink-600 text-xs px-2 py-1 rounded-full;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, #a8ff3e 0%, #7cc832 50%, #4affd4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .glow-acid {
+    box-shadow: 0 0 30px rgba(168, 255, 62, 0.15), 0 0 60px rgba(168, 255, 62, 0.05);
+  }
+
+  .border-glow {
+    border: 1px solid rgba(168, 255, 62, 0.3);
+    box-shadow: 0 0 20px rgba(168, 255, 62, 0.1);
+  }
+}
