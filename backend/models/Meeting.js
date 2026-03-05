@@ -77,9 +77,8 @@ const meetingSchema = new mongoose.Schema(
 );
 
 // Pre-save: create search text from title + summary for full-text search
-meetingSchema.pre('save', function (next) {
+meetingSchema.pre('save', function () {
   this.searchText = `${this.title} ${this.summary || ''} ${this.transcript.substring(0, 500)}`.toLowerCase();
-  next();
 });
 
 // Index for compound queries (user + date sorting)

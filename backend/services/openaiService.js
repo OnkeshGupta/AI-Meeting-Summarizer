@@ -6,6 +6,7 @@ const OpenAI = require('openai');
 // Initialize OpenAI client (reads OPENAI_API_KEY from env)
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+  baseURL: "https://openrouter.ai/api/v1",
 });
 
 /**
@@ -49,7 +50,7 @@ Rules:
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini', // Cost-efficient, fast model
+        model: 'openrouter/auto', // Cost-efficient, fast model
         messages: [
           {
             role: 'system',
