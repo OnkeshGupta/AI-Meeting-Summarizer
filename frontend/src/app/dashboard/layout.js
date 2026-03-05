@@ -1,3 +1,4 @@
+// src/app/dashboard/layout.js
 'use client';
 
 import { useEffect } from 'react';
@@ -15,12 +16,14 @@ export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Redirect to login if not authenticated
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       router.push('/auth/login');
     }
   }, [loading, isAuthenticated, router]);
 
+  // Show loading spinner while checking auth
   if (loading) {
     return (
       <div className="min-h-screen bg-ink-950 flex items-center justify-center">
@@ -36,7 +39,9 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-ink-950 flex">
+      {/* Sidebar */}
       <aside className="w-64 bg-ink-900 border-r border-ink-700 flex flex-col fixed left-0 top-0 h-full z-20">
+        {/* Logo */}
         <div className="px-6 py-5 border-b border-ink-700">
           <Link href="/dashboard" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-acid rounded-lg flex items-center justify-center flex-shrink-0">
@@ -46,6 +51,7 @@ export default function DashboardLayout({ children }) {
           </Link>
         </div>
 
+        {/* Navigation */}
         <nav className="flex-1 px-4 py-6 space-y-1">
           {navLinks.map(link => {
             const isActive = pathname === link.href;
@@ -69,6 +75,7 @@ export default function DashboardLayout({ children }) {
           })}
         </nav>
 
+        {/* User info + logout */}
         <div className="px-4 py-4 border-t border-ink-700">
           <div className="flex items-center gap-3 px-3 py-2 mb-2">
             <div className="w-8 h-8 bg-acid/20 rounded-full flex items-center justify-center text-acid text-sm font-bold">
@@ -88,6 +95,7 @@ export default function DashboardLayout({ children }) {
         </div>
       </aside>
 
+      {/* Main content area */}
       <main className="flex-1 ml-64 min-h-screen">
         <div className="max-w-6xl mx-auto px-8 py-8">
           {children}

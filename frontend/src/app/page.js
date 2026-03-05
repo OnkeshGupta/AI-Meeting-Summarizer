@@ -1,3 +1,6 @@
+// src/app/page.js
+// Landing page - shown to unauthenticated users
+
 import Link from 'next/link';
 
 export default function LandingPage() {

@@ -1,3 +1,4 @@
+// src/app/dashboard/page.js
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -54,6 +55,7 @@ export default function DashboardPage() {
     fetchMeetings();
   }, [fetchMeetings]);
 
+  // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput);
@@ -83,6 +85,7 @@ export default function DashboardPage() {
 
   return (
     <div className="animate-fade-in">
+      {/* Header */}
       <div className="flex items-start justify-between mb-8">
         <div>
           <h1 className="font-display font-bold text-3xl mb-1">
@@ -99,6 +102,7 @@ export default function DashboardPage() {
         </Link>
       </div>
 
+      {/* Stats row */}
       {pagination.total > 0 && (
         <div className="grid grid-cols-3 gap-4 mb-8">
           {[
@@ -117,6 +121,7 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* Search bar */}
       <div className="relative mb-6">
         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-lg">🔍</span>
         <input
@@ -136,6 +141,7 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {/* Meetings grid */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
@@ -201,6 +207,7 @@ export default function DashboardPage() {
             ))}
           </div>
 
+          {/* Pagination */}
           {pagination.pages > 1 && (
             <div className="flex justify-center gap-2 mt-8">
               {[...Array(pagination.pages)].map((_, i) => (

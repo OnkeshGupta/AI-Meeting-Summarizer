@@ -1,3 +1,6 @@
+// routes/meetingRoutes.js
+// Meeting CRUD endpoints - all protected by JWT auth
+
 const express = require('express');
 const { body } = require('express-validator');
 const {
@@ -11,8 +14,10 @@ const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
 
+// All meeting routes require authentication
 router.use(authenticate);
 
+// Validation for meeting creation
 const createMeetingValidation = [
   body('title')
     .trim()

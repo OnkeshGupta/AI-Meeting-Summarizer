@@ -1,3 +1,4 @@
+// src/app/auth/login/page.js
 'use client';
 
 import { useState } from 'react';

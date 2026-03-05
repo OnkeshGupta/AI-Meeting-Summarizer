@@ -1,3 +1,4 @@
+// src/app/layout.js
 import { Inter, Syne, JetBrains_Mono } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@/lib/auth';

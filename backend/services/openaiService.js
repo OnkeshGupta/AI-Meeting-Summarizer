@@ -1,10 +1,17 @@
+// services/openaiService.js
+// Handles all OpenAI API interactions for meeting summarization
+
 const OpenAI = require('openai');
 
+// Initialize OpenAI client (reads OPENAI_API_KEY from env)
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-
+/**
+ * Generate a structured meeting summary using GPT-4
+ * Returns: summary, keyPoints, actionItems, decisions
+ */
 const summarizeMeeting = async (transcript, retries = 2) => {
   const prompt = `You are an expert meeting analyst. Analyze the following meeting transcript and provide a structured summary.
 
@@ -42,7 +49,7 @@ Rules:
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini', 
+        model: 'gpt-4o-mini', // Cost-efficient, fast model
         messages: [
           {
             role: 'system',
@@ -54,14 +61,16 @@ Rules:
           },
         ],
         max_tokens: 2000,
-        temperature: 0.3, 
-        response_format: { type: 'json_object' }, 
+        temperature: 0.3, // Low temperature for consistent, factual output
+        response_format: { type: 'json_object' }, // Force JSON response
       });
 
       const content = response.choices[0].message.content;
       
+      // Parse and validate the JSON response
       const parsed = JSON.parse(content);
       
+      // Ensure all required fields exist with fallbacks
       return {
         summary: parsed.summary || 'Summary could not be generated.',
         keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints : [],
@@ -72,19 +81,18 @@ Rules:
     } catch (error) {
       console.error(`OpenAI attempt ${attempt + 1} failed:`, error.message);
       
+      // If this was the last retry, throw the error
       if (attempt === retries) {
-        console.log('Using mock summarization fallback due to OpenAI API failure.');
-        return {
-          summary: "This is an auto-generated mock summary. The AI processing failed or API key was missing, but the system provided this fallback. The meeting likely covered routine updates based on the transcript length.",
-          keyPoints: ["Discussed project status and timelines", "Reviewed action items from previous week", "Aligned on next steps"],
-          actionItems: [
-            { task: "Resolve OpenAI API integration issues", assignee: "Engineering", priority: "high" },
-            { task: "Review transcript manually for accurate details", assignee: "Unassigned", priority: "medium" }
-          ],
-          decisions: ["Fallback mock system will be used until AI is restored"]
-        };
+        if (error.code === 'insufficient_quota') {
+          throw new Error('OpenAI API quota exceeded. Please check your billing.');
+        }
+        if (error.status === 429) {
+          throw new Error('OpenAI rate limit reached. Please try again in a moment.');
+        }
+        throw new Error(`AI processing failed after ${retries + 1} attempts: ${error.message}`);
       }
       
+      // Wait before retrying (exponential backoff)
       await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
     }
   }

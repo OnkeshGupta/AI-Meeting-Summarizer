@@ -1,8 +1,14 @@
+// controllers/meetingController.js
+// Handles CRUD operations and AI processing for meetings
+
 const { validationResult } = require('express-validator');
 const Meeting = require('../models/Meeting');
 const { summarizeMeeting } = require('../services/openaiService');
 
-
+/**
+ * POST /meetings/create
+ * Create a meeting and trigger AI summarization
+ */
 const createMeeting = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -16,16 +22,17 @@ const createMeeting = async (req, res, next) => {
 
     const { title, transcript, inputType } = req.body;
 
-    const meeting = new Meeting({
+    // Create meeting record with 'processing' status
+    const meeting = await Meeting.create({
       userId: req.user._id,
       title,
       transcript,
       inputType: inputType || 'manual',
       status: 'processing',
     });
-    await meeting.save();
 
-    
+    // Run AI summarization asynchronously
+    // We respond immediately so the client can poll for results
     processMeetingAsync(meeting._id, transcript);
 
     res.status(201).json({
@@ -39,7 +46,9 @@ const createMeeting = async (req, res, next) => {
   }
 };
 
-
+/**
+ * Background processing function - calls OpenAI and updates meeting
+ */
 const processMeetingAsync = async (meetingId, transcript) => {
   try {
     const result = await summarizeMeeting(transcript);
@@ -64,6 +73,10 @@ const processMeetingAsync = async (meetingId, transcript) => {
   }
 };
 
+/**
+ * POST /meetings/:id/retry
+ * Retry AI processing for a failed meeting
+ */
 const retryMeeting = async (req, res, next) => {
   try {
     const meeting = await Meeting.findOne({
@@ -85,6 +98,7 @@ const retryMeeting = async (req, res, next) => {
       });
     }
 
+    // Reset to processing and retry
     await Meeting.findByIdAndUpdate(meeting._id, {
       status: 'processing',
       errorMessage: null,
@@ -102,14 +116,19 @@ const retryMeeting = async (req, res, next) => {
   }
 };
 
-
+/**
+ * GET /meetings
+ * Get all meetings for authenticated user, with search
+ */
 const getMeetings = async (req, res, next) => {
   try {
     const { search, page = 1, limit = 10 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
+    // Build query - always filter by userId for security
     const query = { userId: req.user._id };
 
+    // Add search filter if provided
     if (search && search.trim()) {
       query.$or = [
         { title: { $regex: search.trim(), $options: 'i' } },
@@ -119,8 +138,8 @@ const getMeetings = async (req, res, next) => {
 
     const [meetings, total] = await Promise.all([
       Meeting.find(query)
-        .select('-transcript -searchText') 
-        .sort({ createdAt: -1 }) 
+        .select('-transcript -searchText') // Exclude large fields in list view
+        .sort({ createdAt: -1 }) // Newest first
         .skip(skip)
         .limit(parseInt(limit)),
       Meeting.countDocuments(query),
@@ -144,8 +163,13 @@ const getMeetings = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /meetings/:id
+ * Get single meeting with full details
+ */
 const getMeetingById = async (req, res, next) => {
   try {
+    // Always filter by userId to prevent unauthorized access
     const meeting = await Meeting.findOne({
       _id: req.params.id,
       userId: req.user._id,
@@ -168,6 +192,10 @@ const getMeetingById = async (req, res, next) => {
   }
 };
 
+/**
+ * DELETE /meetings/:id
+ * Delete a meeting
+ */
 const deleteMeeting = async (req, res, next) => {
   try {
     const meeting = await Meeting.findOneAndDelete({

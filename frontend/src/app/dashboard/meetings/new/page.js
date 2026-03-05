@@ -1,3 +1,4 @@
+// src/app/dashboard/meetings/new/page.js
 'use client';
 
 import { useState, useRef } from 'react';
@@ -84,12 +85,14 @@ export default function NewMeetingPage() {
 
   return (
     <div className="max-w-3xl animate-fade-in">
+      {/* Header */}
       <div className="mb-8">
         <h1 className="font-display font-bold text-3xl mb-2">New Meeting</h1>
         <p className="text-ink-300">Add your meeting transcript and let AI handle the rest</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Meeting title */}
         <div>
           <label className="block text-sm font-medium text-ink-200 mb-2">
             Meeting title <span className="text-red-400">*</span>
@@ -105,6 +108,7 @@ export default function NewMeetingPage() {
           />
         </div>
 
+        {/* Input type selector */}
         <div>
           <label className="block text-sm font-medium text-ink-200 mb-3">
             How are you adding the transcript?
@@ -117,6 +121,7 @@ export default function NewMeetingPage() {
                 onClick={() => {
                   setInputType(type.id);
                   if (type.id !== 'upload') {
+                    // Don't clear transcript when switching away from upload
                   }
                 }}
                 className={`p-4 rounded-xl border text-left transition-all
@@ -133,6 +138,7 @@ export default function NewMeetingPage() {
           </div>
         </div>
 
+        {/* Transcript input */}
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-medium text-ink-200">
@@ -196,6 +202,7 @@ export default function NewMeetingPage() {
           )}
         </div>
 
+        {/* AI processing note */}
         <div className="flex items-start gap-3 bg-acid/5 border border-acid/15 rounded-xl p-4">
           <span className="text-acid text-lg flex-shrink-0 mt-0.5">✨</span>
           <div>
@@ -208,6 +215,7 @@ export default function NewMeetingPage() {
           </div>
         </div>
 
+        {/* Submit */}
         <div className="flex items-center gap-4 pt-2">
           <button
             type="submit"

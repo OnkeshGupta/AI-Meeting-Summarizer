@@ -1,3 +1,6 @@
+// src/lib/auth.js
+// Authentication context, provider, and custom hook
+
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -8,9 +11,10 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true); // true while checking stored session
   const router = useRouter();
 
+  // On mount, restore session from localStorage
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -18,13 +22,16 @@ export function AuthProvider({ children }) {
         const storedUser = localStorage.getItem('user');
         
         if (token && storedUser) {
+          // Set user immediately from storage for fast UI
           setUser(JSON.parse(storedUser));
           
+          // Verify token is still valid with backend
           const res = await authAPI.getMe();
           setUser(res.data.data.user);
           localStorage.setItem('user', JSON.stringify(res.data.data.user));
         }
       } catch {
+        // Token invalid - clear storage
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         setUser(null);

@@ -1,3 +1,6 @@
+// models/Meeting.js
+// Mongoose schema for meetings with AI-generated content
+
 const mongoose = require('mongoose');
 
 const actionItemSchema = new mongoose.Schema({
@@ -16,7 +19,7 @@ const meetingSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      index: true, 
+      index: true, // Index for faster user-based queries
     },
     title: {
       type: String,
@@ -29,6 +32,7 @@ const meetingSchema = new mongoose.Schema(
       required: [true, 'Transcript is required'],
       minlength: [50, 'Transcript must be at least 50 characters'],
     },
+    // AI-generated fields (populated after OpenAI processing)
     summary: {
       type: String,
       default: null,
@@ -45,6 +49,7 @@ const meetingSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    // Track processing status
     status: {
       type: String,
       enum: ['pending', 'processing', 'completed', 'failed'],
@@ -54,14 +59,16 @@ const meetingSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    // Input method tracking
     inputType: {
       type: String,
       enum: ['upload', 'paste', 'manual'],
       default: 'manual',
     },
+    // Search optimization - store lowercase version
     searchText: {
       type: String,
-      index: 'text', 
+      index: 'text', // Full-text search index
     },
   },
   {
@@ -69,11 +76,13 @@ const meetingSchema = new mongoose.Schema(
   }
 );
 
+// Pre-save: create search text from title + summary for full-text search
 meetingSchema.pre('save', function (next) {
   this.searchText = `${this.title} ${this.summary || ''} ${this.transcript.substring(0, 500)}`.toLowerCase();
   next();
 });
 
+// Index for compound queries (user + date sorting)
 meetingSchema.index({ userId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Meeting', meetingSchema);

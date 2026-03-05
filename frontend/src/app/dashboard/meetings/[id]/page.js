@@ -1,3 +1,4 @@
+// src/app/dashboard/meetings/[id]/page.js
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -69,9 +70,11 @@ export default function MeetingDetailPage() {
     }
   }, [id, router]);
 
+  // Poll while processing
   useEffect(() => {
     fetchMeeting().then(m => {
       if (m?.status === 'processing' || m?.status === 'pending') {
+        // Poll every 3 seconds until done
         pollRef.current = setInterval(async () => {
           try {
             const updated = await fetchMeeting();
@@ -100,6 +103,7 @@ export default function MeetingDetailPage() {
       toast.success('Retrying AI processing...');
       setMeeting(prev => ({ ...prev, status: 'processing', errorMessage: null }));
       
+      // Restart polling
       pollRef.current = setInterval(async () => {
         const updated = await fetchMeeting();
         if (updated.status !== 'processing') {
@@ -172,6 +176,7 @@ export default function MeetingDetailPage() {
         </div>
       </div>
 
+      {/* Processing state */}
       {isProcessing && (
         <div className="card p-8 text-center mb-6 border-amber-400/20">
           <div className="flex items-center justify-center gap-3 mb-4">
@@ -190,6 +195,7 @@ export default function MeetingDetailPage() {
         </div>
       )}
 
+      {/* Failed state */}
       {meeting.status === 'failed' && (
         <div className="card p-6 mb-6 border-red-500/20 bg-red-500/5">
           <div className="flex items-start gap-3">
@@ -208,13 +214,16 @@ export default function MeetingDetailPage() {
         </div>
       )}
 
+      {/* AI-generated content */}
       {meeting.status === 'completed' && (
         <div className="space-y-5">
+          {/* Summary */}
           <SectionCard title="Executive Summary" icon="📋">
             <p className="text-ink-200 leading-relaxed">{meeting.summary}</p>
           </SectionCard>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Key Points */}
             {meeting.keyPoints?.length > 0 && (
               <SectionCard title="Key Discussion Points" icon="💡">
                 <ul className="space-y-2">
@@ -230,6 +239,7 @@ export default function MeetingDetailPage() {
               </SectionCard>
             )}
 
+            {/* Decisions */}
             {meeting.decisions?.length > 0 && (
               <SectionCard title="Key Decisions" icon="🎯">
                 <ul className="space-y-2">
@@ -244,6 +254,7 @@ export default function MeetingDetailPage() {
             )}
           </div>
 
+          {/* Action Items */}
           {meeting.actionItems?.length > 0 && (
             <SectionCard title={`Action Items (${meeting.actionItems.length})`} icon="✅">
               <div className="space-y-3">
@@ -267,6 +278,7 @@ export default function MeetingDetailPage() {
         </div>
       )}
 
+      {/* Transcript (collapsible) */}
       {showTranscript && (
         <div className="mt-5">
           <SectionCard title="Original Transcript" icon="📄">
